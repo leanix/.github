@@ -34,22 +34,3 @@ jobs:
               renovate-config-validator --no-global "$config"
             fi
           done
-
-  collect-validation-results:
-    # This job must always run and report a status since it is a required status check
-    name: Renovate validation results collector
-    needs:
-      - validate-renovate-configs
-    runs-on: ubuntu-26.04
-    permissions: {}
-    if: always() && !cancelled()
-    steps:
-      - name: Check validation result
-        env:
-          VALIDATION_RESULT: ${{ needs.validate-renovate-configs.result }}
-        run: |
-          if [ "$VALIDATION_RESULT" != "success" ]; then
-            echo "Renovate config validation failed!"
-            exit 1
-          fi
-          echo "All renovate config validation jobs passed!"
