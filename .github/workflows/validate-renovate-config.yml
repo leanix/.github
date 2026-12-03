@@ -6,37 +6,11 @@ on:
       - main
 
 jobs:
-  detect-modified-renovate-configs:
-    name: Detect modified Renovate configuration files
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      matrix: ${{ steps.changed-renovate-configs.outputs.all_changed_files }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Get changed renovate configs
-        id: changed-renovate-configs
-        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
-        with:
-          files: |
-            renovate.json
-            default.json
-            renovate-presets/**/*.{json,json5}
-          matrix: true
-
   validate-renovate-configs:
     name: Validate Renovate Configs
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    needs: [detect-modified-renovate-configs]
-    if: ${{ needs.detect-modified-renovate-configs.outputs.matrix != '[]' }}
-    strategy:
-      matrix: 
-        config: ${{ fromJSON(needs.detect-modified-renovate-configs.outputs.matrix) }}
-      max-parallel: 4
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,33 +18,38 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '26.13.1'
+          node-version: '24'
 
-      - name: Install renovate
+      - name: Install Renovate
         run: npm install -g renovate
 
-      - name: Validate configuration "${{ matrix.config }}"
-        run: renovate-config-validator ${{ matrix.config }}
+      - name: Validate all Renovate configurations
+        shell: bash
+        run: |
+          shopt -s globstar nullglob
+          configs=(renovate.json default.json renovate-presets/**/*.{json,json5})
+          for config in "${configs[@]}"; do
+            if [ -f "$config" ]; then
+              echo "Validating $config"
+              renovate-config-validator --no-global "$config"
+            fi
+          done
 
   collect-validation-results:
     # This job must always run and report a status since it is a required status check
     name: Renovate validation results collector
     needs:
-        - detect-modified-renovate-configs
-        - validate-renovate-configs
+      - validate-renovate-configs
     runs-on: ubuntu-latest
     permissions: {}
     if: always() && !cancelled()
     steps:
-      - name: All renovate config validation jobs passed
-        id: renovate-validation-passed
+      - name: Check validation result
+        env:
+          VALIDATION_RESULT: ${{ needs.validate-renovate-configs.result }}
         run: |
-          if [ "${{ needs.detect-modified-renovate-configs.outputs.matrix }}" == "[]" ]; then
-            echo "No renovate configuration changed"
-          elif [ "${{ needs.validate-renovate-configs.result }}" == "success" ]; then
-            echo "All renovate config validation jobs passed!"
-          else
+          if [ "$VALIDATION_RESULT" != "success" ]; then
             echo "Renovate config validation failed!"
             exit 1
           fi
-
+          echo "All renovate config validation jobs passed!"
