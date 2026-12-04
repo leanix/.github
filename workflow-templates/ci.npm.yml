@@ -20,7 +20,8 @@ jobs:
       contents: write
       actions: write
       packages: read
-    uses: leanix/shared-github-workflows/.github/workflows/test-release-report.npm.reusable.yml@e1282e41e08bf67c4e6835c20c07c85e3254f5ae
-    secrets: inherit
+    uses: leanix/shared-github-workflows/.github/workflows/test-release-report.npm.reusable.yml@868d90cc629c884a31e1d9bc525574c20d76f040
+    secrets:
+      INJECTED_SECRET_STORE_CREDENTIALS: ${{ secrets.INJECTED_SECRET_STORE_CREDENTIALS }}
     with:
       node-version-file: ".nvmrc"
