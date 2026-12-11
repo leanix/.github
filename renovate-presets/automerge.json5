@@ -32,12 +32,12 @@ Prerequisites for this preset:
   automerge: false,
   packageRules: [
     {
-      // Enable automerge for non major updates (see https://leanix.atlassian.net/wiki/spaces/SEC/pages/735347040/Change+Management+Procedure#6.3-Change-requests-by-Dependabot%2C-Renovate)
+      // Enable automerge for non major updates (see wiki: "Change Management Procedure" #6.3)
       matchUpdateTypes: ["minor", "patch", "digest", "lockFileMaintenance"],
       automerge: true,
     },
     {
-      // Disable automerge for major updates (see https://leanix.atlassian.net/wiki/spaces/SEC/pages/735347040/Change+Management+Procedure#6.3-Change-requests-by-Dependabot%2C-Renovate)
+      // Disable automerge for major updates (see wiki: "Change Management Procedure" #6.3)
       matchUpdateTypes: ["major"],
       automerge: false,
     },
