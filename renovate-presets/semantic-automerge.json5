@@ -1,0 +1,33 @@
+/*
+Prerequisites for this preset:
+ - "Allow auto-merge" enabled in repository settings
+ - Github App "renovate-approve" installed on the repository
+ - Required CI workflows triggered on push to renovate's branches
+ - CI workflow trigger on `merge_group:` event or on push to temporary merge queue branches *(Only if Merge Queue enabled)*
+*/
+{
+  "extends": [
+    "local>leanix/.github//renovate-presets/automerge.json5"
+  ],
+  semanticCommits: "enabled",
+  semanticCommitType: "fix",
+  packageRules: [
+    {
+      // Internal chore updates without consumer impact
+      "matchFileNames": [".github/workflows/**"],
+      semanticCommitType: "chore",
+    },
+    {
+      // Internal chore updates without consumer impact
+      matchDepTypes: ["devDependencies"],
+      semanticCommitType: "chore",
+    },
+    {
+      // Dev dependencies without consumer impact can be updated nightly
+      // when CI capacity is not needed for developers
+      matchDepTypes: ["devDependencies"],
+      schedule: ["* 0-7,16-23 * * *"],
+      automergeSchedule: ["* 0-7,16-23 * * *"],
+    }
+  ],
+}

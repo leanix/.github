@@ -1,0 +1,6 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>leanix/.github//renovate-presets/default.json5"
+  ]
+}

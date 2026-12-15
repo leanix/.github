@@ -1,0 +1,58 @@
+{
+  // Display OSV vulnerability alerts in the dependency dashboard
+  dependencyDashboardOSVVulnerabilitySummary: "all",
+  // Enable OSV vulnerability alerts for all repositories (experimental feature)
+  osvVulnerabilityAlerts: true,
+  // Configuration for Security updates
+
+  // Define minimumReleaseAge, to reduce the risk of supplyChain attacks
+  internalChecksFilter: "strict",
+  minimumReleaseAge: "5 days",
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  packageRules: [
+    // Override minimumReleaseAge configured in packageRule in security:minimumReleaseAgeNpm
+    // preset that is more specific and overrides the global definition above
+    {
+      "internalChecksFilter": "strict",
+      "matchDatasources": [
+        "npm"
+      ],
+      "minimumReleaseAge": "5 days"
+    },
+    {
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["@leanix/*"],
+      "minimumReleaseAge": null
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["leanix/*"],
+      "minimumReleaseAge": null
+    },
+  ],
+
+  vulnerabilityAlerts: {
+    // enable automerging of security updates to reduce the time to fix vulnerabilities
+    automerge: true,
+    // Enable Github automerge
+    platformAutomerge: true,
+    // Create PRs only if the stability days check has passed
+    prCreation: "not-pending",
+    // This prevents premature PR merges
+    internalChecksFilter: "strict",
+    // no grouping
+    groupName: null,
+    // may be created at any time
+    schedule: [],
+    // no dashboard approval required
+    dependencyDashboardApproval: false,
+    // specific minimum release age for security updates
+    minimumReleaseAge: "5 days",
+    // add label indicating severity of CVEs
+    addLabels: ["SEVERITY:{{vulnerabilitySeverity}}"],
+    // add commitMessageSuffix indicating severity of CVEs
+    commitMessageSuffix: "[SECURITY] [SEVERITY: {{vulnerabilitySeverity}}{{#if (or (equals vulnerabilitySeverity 'MEDIUM') (equals vulnerabilitySeverity 'MODERATE'))}} 🟡{{else if (or (equals vulnerabilitySeverity 'HIGH') (equals vulnerabilitySeverity 'CRITICAL'))}} 🔴{{/if}}]",
+    // use the lowest possible version that fixes the vulnerability
+    vulnerabilityFixStrategy: "lowest",
+  },
+}
