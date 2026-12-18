@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "Allow DHI distribution upgrades and image rebuilds",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "dhi.io/**"
+      ],
+      "matchCurrentValue": "/^\\d+(?:\\.\\d+){0,2}(?:-\\d+)?-(?:debian\\d+|alpine\\d+\\.\\d+)(?:-.*)?$/",
+      "versionCompatibility": "^(?<version>\\d+(?:\\.\\d+){0,2}(?:-\\d+)?-(?:debian\\d+|alpine\\d+\\.\\d+))(?<compatibility>-.*)?$",
+      "versioning": "regex:^(?<major>\\d+)(?:\\.(?<minor>\\d+))?(?:\\.(?<patch>\\d+))?(?:-(?<revision>\\d+))?-(?<compatibility>debian|alpine\\d+\\.)(?<build>\\d+)$"
+    },
+    {
+      "description": "Allow DHI Java distribution upgrades and compare all Java version components",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "dhi.io/sapmachine",
+        "dhi.io/eclipse-temurin"
+      ],
+      "matchCurrentValue": "/^\\d+(?:\\.\\d+){0,5}-(?:jdk-)?(?:debian\\d+|alpine\\d+\\.\\d+)(?:-.*)?$/",
+      "versionCompatibility": "^(?<version>\\d+(?:\\.\\d+){0,5}-(?:jdk-)?(?:debian\\d+|alpine\\d+\\.\\d+))(?<compatibility>-.*)?$",
+      "versioning": "loose",
+      "allowedVersions": "/^[0-9]+(?:[.][0-9]+)*-{{{replace '^[0-9]+(?:[.][0-9]+)*-((?:jdk-)?(?:debian|alpine[0-9]+))[.]?[0-9]+$' '$1' currentVersion}}}[.]?[0-9]+$/"
+    },
+    {
+      "description": "Allow DHI Debian Base release upgrades across codename tags",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "dhi.io/debian-base"
+      ],
+      "matchCurrentValue": "/^[a-z0-9]+-debian\\d+(?:-.*)?$/",
+      "versionCompatibility": "^(?<version>[a-z0-9]+-debian\\d+)(?<compatibility>-.*)?$",
+      "versioning": "regex:^[a-z0-9]+-debian(?<major>\\d+)$"
+    }
+  ]
+}
