@@ -1,0 +1,46 @@
+{
+  "sources": [
+    {
+      "repository": "dhi.io/sapmachine",
+      "checkedAt": "2026-12-18T10:32:15.552666+00:00"
+    },
+    {
+      "repository": "dhi.io/eclipse-temurin",
+      "checkedAt": "2026-12-18T10:32:15.743930+00:00"
+    }
+  ],
+  "tags": [
+    "dhi.io/eclipse-temurin:17.0.21.9.1.2-alpine3.23",
+    "dhi.io/eclipse-temurin:17.0.21.9.1.2-alpine3.23-dev",
+    "dhi.io/eclipse-temurin:17.0.21.9.1.2-alpine3.23-fips",
+    "dhi.io/eclipse-temurin:17.0.21.9.1.2-alpine3.24",
+    "dhi.io/eclipse-temurin:17.0.21.9.1.2-alpine3.24-dev",
+    "dhi.io/eclipse-temurin:17.0.21.9.1.2-alpine3.24-fips",
+    "dhi.io/eclipse-temurin:17.0.21.9.1.2-jdk-alpine3.23-dev",
+    "dhi.io/eclipse-temurin:17.0.21.9.1.2-jdk-alpine3.24-dev",
+    "dhi.io/eclipse-temurin:21.0.13.9.1.2-alpine3.23",
+    "dhi.io/eclipse-temurin:21.0.13.9.1.2-alpine3.23-dev",
+    "dhi.io/eclipse-temurin:21.0.13.9.1.2-alpine3.23-fips",
+    "dhi.io/eclipse-temurin:21.0.13.9.1.2-alpine3.24",
+    "dhi.io/eclipse-temurin:21.0.13.9.1.2-alpine3.24-dev",
+    "dhi.io/eclipse-temurin:21.0.13.9.1.2-alpine3.24-fips",
+    "dhi.io/eclipse-temurin:21.0.13.9.1.2-jdk-alpine3.23-dev",
+    "dhi.io/eclipse-temurin:21.0.13.9.1.2-jdk-alpine3.24-dev",
+    "dhi.io/eclipse-temurin:25.0.5.8.1.2-alpine3.23",
+    "dhi.io/eclipse-temurin:25.0.5.8.1.2-alpine3.23-dev",
+    "dhi.io/eclipse-temurin:25.0.5.8.1.2-alpine3.23-fips",
+    "dhi.io/eclipse-temurin:25.0.5.8.1.2-alpine3.24",
+    "dhi.io/eclipse-temurin:25.0.5.8.1.2-alpine3.24-dev",
+    "dhi.io/eclipse-temurin:25.0.5.8.1.2-alpine3.24-fips",
+    "dhi.io/eclipse-temurin:25.0.5.8.1.2-jdk-alpine3.23-dev",
+    "dhi.io/eclipse-temurin:25.0.5.8.1.2-jdk-alpine3.24-dev",
+    "dhi.io/eclipse-temurin:27.0.1.1.4-alpine3.23",
+    "dhi.io/eclipse-temurin:27.0.1.1.4-alpine3.23-dev",
+    "dhi.io/eclipse-temurin:27.0.1.1.4-alpine3.23-fips",
+    "dhi.io/eclipse-temurin:27.0.1.1.4-alpine3.24",
+    "dhi.io/eclipse-temurin:27.0.1.1.4-alpine3.24-dev",
+    "dhi.io/eclipse-temurin:27.0.1.1.4-alpine3.24-fips",
+    "dhi.io/eclipse-temurin:27.0.1.1.4-jdk-alpine3.23-dev",
+    "dhi.io/eclipse-temurin:27.0.1.1.4-jdk-alpine3.24-dev"
+  ]
+}

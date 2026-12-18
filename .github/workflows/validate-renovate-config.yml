@@ -23,6 +23,9 @@ jobs:
       - name: Install Renovate
         run: npm install -g renovate
 
+      - name: Test DHI image versioning
+        run: RENOVATE_MODULE_ROOT="$(npm root -g)/renovate/dist" node --test tests/dhi-versioning.test.mjs
+
       - name: Validate all Renovate configurations
         shell: bash
         run: |

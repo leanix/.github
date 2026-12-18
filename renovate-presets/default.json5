@@ -7,7 +7,8 @@
     "group:opentelemetry-jsMonorepo",
     "group:opentelemetry-js-contribMonorepo",
     ":pinAllExceptPeerDependencies",
-    "local>leanix/.github//renovate-presets/security.json5"
+    "local>leanix/.github//renovate-presets/security.json5",
+    "local>leanix/.github//renovate-presets/dhi.json5"
   ],
   "prHourlyLimit": 10,
   "branchConcurrentLimit": 0,

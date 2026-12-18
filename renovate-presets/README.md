@@ -4,6 +4,30 @@ This directory contains shareable Renovate configuration presets that can be use
 
 ## Available Presets
 
+### dhi.json5
+
+**Purpose**: Handles Docker Hardened Image version tags and distribution upgrades.
+
+This preset contains three rules, ordered from the shared distribution rule to the Java and Debian Base rules. The default preset lists DHI last in `extends`, so these settings override earlier inherited versioning. The default preset’s own package rules apply afterward, preserving its major-update labels and other policies. Repository-level rules can override the preset settings later.
+
+One shared rule matches `dhi.io/**` and covers supported Debian and Alpine tag formats, including Node, Go, Python, Deno, Postgres, Envoy, nginx, Keycloak, Liquibase, OpenSearch, Alpine Base, and Static. One later Java rule specializes parsing for SapMachine and Eclipse Temurin on both distributions, including up to six version components and the JDK variant. One Debian Base rule handles codename tags such as `trixie-debian13-dev`.
+
+The rules override both `versionCompatibility` and `versioning`. Debian release upgrades (for example, 13 to 14), Alpine minor release upgrades (for example, 3.23 to 3.24), and image rebuilds remain eligible. Debian and Alpine stay separate, as do runtime/development, FIPS, SFW, and JDK/runtime variants. Alpine major releases stay separate. Bare tags and other formats retain inherited versioning. Static date increments continue to be classified as major updates. These rules do not add an LTS-only policy.
+
+The Java rule uses `loose` versioning because regex versioning has only five numeric comparison fields. DHI publishes Temurin tags such as `25.0.5.8.1.2-alpine3.24`; loose versioning compares all six numeric components and the distribution suffix. Its templated `allowedVersions` filter derives the distribution family and JDK/runtime type from the current comparison value, while `versionCompatibility` preserves variant suffixes. Regression fixtures include the five/six-part tags returned directly by DHI, and tests exercise Renovate's datasource filtering, candidate filtering, comparison, and tag reconstruction.
+
+**Usage**:
+
+The default preset includes this automatically. To use it independently:
+
+```json
+{
+  "extends": [
+    "local>leanix/.github//renovate-presets/dhi.json5"
+  ]
+}
+```
+
 ### automerge.json5
 
 > [!NOTE]
@@ -172,6 +196,7 @@ The main [default.json](../default.json) preset in the repository root provides 
   - Excludes legacy Kubernetes client versions
   - Restricts Liquibase to versions below 5.0
   - Bypasses minimum release age for internal `@leanix/*` packages
+  - Compares DHI application versions, distribution releases, and numeric image builds, preserving runtime/development and other image variants
 
 **Usage**:
 
@@ -183,7 +208,7 @@ The main [default.json](../default.json) preset in the repository root provides 
 }
 ```
 
-This automatically applies the default configuration and security preset.
+This automatically applies the default configuration, security preset, and DHI preset.
 
 ## Combining Presets
 
