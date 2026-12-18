@@ -2,6 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "packageRules": [
     {
+      "description": "Replace DHI image tags even when the registry no longer lists the current tag",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["dhi.io/**"],
+      "rangeStrategy": "replace"
+    },
+    {
       "description": "Allow DHI distribution upgrades and image rebuilds",
       "matchDatasources": [
         "docker"

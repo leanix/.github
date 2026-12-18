@@ -16,6 +16,9 @@ const { api: looseApi } = await load('modules/versioning/loose/index.js');
 const { filterVersions } = await load('workers/repository/process/lookup/filter.js');
 const { applyDatasourceFilters } = await load('modules/datasource/index.js');
 const { presets: workarounds } = await load('config/presets/internal/workarounds.preset.js');
+const { presets: defaults } = await load('config/presets/internal/default.preset.js');
+const { resolveRangeStrategy } = await load('workers/repository/process/lookup/range-strategy.js');
+const { resolveCurrentVersion } = await load('workers/repository/process/lookup/current.js');
 const { matchVersionCompatibility, restoreVersionCompatibility } = await load('workers/repository/process/lookup/version-compatibility.js');
 const defaultPreset = JSON.parse(readFileSync(new URL('../renovate-presets/default.json5', import.meta.url), 'utf8'));
 const dhiPreset = JSON.parse(readFileSync(new URL('../renovate-presets/dhi.json5', import.meta.url), 'utf8'));
@@ -26,11 +29,11 @@ const targets = JSON.parse(readFileSync(new URL('./dhi-target-tags.json', import
 const javaRegistryTags = JSON.parse(readFileSync(new URL('./dhi-java-registry-tags.json', import.meta.url), 'utf8')).tags;
 const dhiRules = preset.packageRules.filter((rule) => rule.matchPackageNames?.some((name) => name.startsWith('dhi.io/')));
 
-async function resolve(reference) {
+async function resolve(reference, extra = {}) {
   const [packageName, currentValue] = reference.split(':');
   const config = await applyPackageRules({
-    packageName, depName: packageName, currentValue, datasource: 'docker', versioning: 'docker',
-    packageRules: [...workarounds.nodeDockerVersioning.packageRules, ...preset.packageRules],
+    packageName, depName: packageName, currentValue, datasource: 'docker', manager: 'dockerfile', versioning: 'docker', ...extra,
+    packageRules: [...defaults.pinAllExceptPeerDependencies.packageRules, ...workarounds.nodeDockerVersioning.packageRules, ...preset.packageRules],
   });
   const split = matchVersionCompatibility(config);
   config.currentCompatibility = split?.currentCompatibility;
@@ -39,17 +42,62 @@ async function resolve(reference) {
 }
 
 test('the default inherits the DHI preset after its other presets', () => {
-  assert.equal(dhiRules.length, 3);
+  assert.equal(dhiRules.length, 4);
   assert.equal(defaultPreset.extends.at(-1), 'local>leanix/.github//renovate-presets/dhi.json5');
   assert.deepEqual(dhiPreset.packageRules, dhiRules);
-  assert.deepEqual(preset.packageRules.slice(0, 3), dhiRules);
+  assert.deepEqual(preset.packageRules.slice(0, 4), dhiRules);
   assert.equal(defaultPreset.packageRules.some((rule) => rule.matchPackageNames?.some((name) => name.startsWith('dhi.io/'))), false);
   assert.deepEqual(dhiRules[0].matchPackageNames, ['dhi.io/**']);
+  assert.equal(dhiRules[0].rangeStrategy, 'replace');
   for (const rule of dhiRules) {
     assert.deepEqual(rule.matchDatasources, ['docker']);
+  }
+  for (const rule of dhiRules.slice(1)) {
     assert.ok(rule.versionCompatibility);
     assert.ok(rule.versioning.startsWith('regex:') || rule.versioning === 'loose');
   }
+});
+
+for (const variant of ['', '-dev']) {
+  test(`updates Node when its current DHI tag is missing${variant}`, async () => {
+    const current = `24.23.0-0-debian13${variant}`;
+    const next = `24.24.0-1-debian13${variant}`;
+    const currentDigest = `sha256:${'a'.repeat(64)}`;
+    const newDigest = `sha256:${'b'.repeat(64)}`;
+    const a = await resolve(`dhi.io/node:${current}`, { currentDigest });
+    const releases = applyDatasourceFilters({ releases: [{ version: next }] }, a.config).releases;
+    assert.ok(!releases.some(({ version }) => version === a.compareValue));
+    assert.equal(resolveCurrentVersion(a.compareValue, undefined, a.api, 'pin', undefined, releases), undefined);
+    const strategy = resolveRangeStrategy(a.config);
+    assert.equal(strategy, 'replace');
+    const currentVersion = resolveCurrentVersion(a.compareValue, undefined, a.api, strategy, undefined, releases);
+    assert.equal(currentVersion, a.compareValue);
+    const eligible = filterVersions(a.config, currentVersion, undefined, releases, a.api).filter(({ version }) => a.api.isCompatible(version, a.compareValue));
+    assert.equal(eligible.length, 1);
+    const updates = [{ newValue: eligible[0].version, newDigest }];
+    restoreVersionCompatibility(a.config, a.compareValue, updates);
+    assert.equal(updates[0].newValue, next);
+    assert.equal(updates[0].newDigest, newDigest);
+    assert.equal(a.config.currentDigest, currentDigest);
+  });
+}
+
+test('replacement strategy applies to DHI tags outside the versioning patterns', async () => {
+  const { config } = await resolve('dhi.io/new-product:1.2.3-dev');
+  assert.equal(config.rangeStrategy, 'replace');
+});
+
+test('other Docker registries retain inherited version pinning', async () => {
+  const { config } = await resolve('node:24.23.0');
+  assert.equal(config.rangeStrategy, 'pin');
+});
+
+test('the DHI rule does not change npm version pinning', async () => {
+  const config = await applyPackageRules({
+    depName: 'dhi.io/node', packageName: 'dhi.io/node', currentValue: '1.2.3', datasource: 'npm',
+    packageRules: [...defaults.pinAllExceptPeerDependencies.packageRules, ...preset.packageRules],
+  });
+  assert.equal(config.rangeStrategy, 'pin');
 });
 
 for (const target of targets) {
