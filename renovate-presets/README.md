@@ -8,7 +8,9 @@ This directory contains shareable Renovate configuration presets that can be use
 
 **Purpose**: Handles Docker Hardened Image version tags and distribution upgrades.
 
-This preset contains three rules, ordered from the shared distribution rule to the Java and Debian Base rules. The default preset lists DHI last in `extends`, so these settings override earlier inherited versioning. The default preset’s own package rules apply afterward, preserving its major-update labels and other policies. Repository-level rules can override the preset settings later.
+This preset first sets `rangeStrategy: "replace"` for all `dhi.io/**` Docker images, then applies three versioning rules, ordered from the shared distribution rule to the Java and Debian Base rules. The default preset lists DHI last in `extends`, so these settings override earlier inherited pinning and versioning. The default preset’s own package rules apply afterward, preserving its major-update labels and other policies. Repository-level rules can override the preset settings later.
+
+DHI may remove an old tag while retaining its image digest. Docker can still build a digest-pinned image, but inherited `rangeStrategy: "pin"` can prevent Renovate from resolving a current version when the tag is absent from the registry. Replacement uses the version written in the Dockerfile as the starting point and permits a compatible update. Docker digest pinning remains intact; npm and other registries retain their inherited pinning policy.
 
 One shared rule matches `dhi.io/**` and covers supported Debian and Alpine tag formats, including Node, Go, Python, Deno, Postgres, Envoy, nginx, Keycloak, Liquibase, OpenSearch, Alpine Base, and Static. One later Java rule specializes parsing for SapMachine and Eclipse Temurin on both distributions, including up to six version components and the JDK variant. One Debian Base rule handles codename tags such as `trixie-debian13-dev`.
 
